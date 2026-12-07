@@ -173,7 +173,7 @@ const allFixed = [];   // 모아보기용
 // inPlan: 날짜 카드의 하루 흐름 안 (sub: 투어 순서 같은 덧붙임, 모아보기·안내판에선 안 보임)
 function fixedItem(f, iso, inPlan = false) {
   const hm = /^\d{2}:\d{2}/.exec(f.time);
-  const at = hm ? ` data-at="${iso}T${hm[0]}"` : '';
+  const at = hm ? ` data-at="${iso}T${hm[0]}${f.tz || '+01:00'}"` : '';
   let map = '';
   if (f.dir) map = ext(dirUrl(...f.dir), '길찾기 <span aria-hidden="true">↗</span>', 'fx-map');
   else if (f.place) map = ext(searchUrl(f.place), '지도 <span aria-hidden="true">↗</span>', 'fx-map');
@@ -307,7 +307,7 @@ const CZ = [
   cz('DAY 1', '12/21', '월', '인천 출발, 프라하 도착', { where: '프라하', meal: ['석식 자유 · 마켓에서 가볍게'],
     body: note('warn', '<b>EES 첫 등록:</b> 입국 때 지문·얼굴 등록으로 줄이 길 수 있어요. 기사님께 늦어질 수 있다고 미리 알려두세요.'),
     plan: [wake('06:00', '07:50까지 인천 2터미널 (출발 3시간 전) · 집에서 공항까지 걸리는 시간에 맞춰 당기기'),
-           fx('10:50', 'move', '인천 출발 KE969', { here: null, tag: '출국', note: '인천 2터미널 · 3시간 전 도착 · 한국 시간' }),
+           fx('10:50', 'move', '인천 출발 KE969', { tz: '+09:00', here: null, tag: '출국', note: '인천 2터미널 · 3시간 전 도착 · 한국 시간' }),
            fx('16:20', 'move', '프라하 공항 도착 KE969', { here: null, tag: '도착', place: 'prg_air', note: '1터미널 · 해는 이미 졌어요 · 입국 심사(EES)·짐 찾기로 1시간 넘게 걸릴 수 있어요' }),
            fx('~17:30', 'tour', '공항 픽업 (한인 기사)', { here: null, tag: '픽업', status: 'tbd', dir: ['prg_air', 'adria', 'driving'], note: '입국 지연 시 기사 대기 여부 확인 중' }),
            fx('~18:30', 'stay', 'Hotel Adria 체크인', { status: 'tbd', place: 'adria', note: '예상 호텔, 바우처로 확정 · 잠깐 쉬기' }),
@@ -330,8 +330,8 @@ const CZ = [
   cz('DAY 3', '12/23', '수', '프라하 자유일정', { where: '프라하', meal: ['조식 호텔', "중식 자유 ('현지식' 표기 확인 중)", '석식 자유'],
     body: note('tip', '여행사 일정이 없는 <b>자유일정</b>이에요. 아래는 추천 코스라 마음대로 바꾸거나 빼도 돼요. 강을 한 번만 건너도록 짰어요.'),
     plan: [wake('08:00', '자유일정이라 여유롭게 · 조식 먹고 10시 출발'),
-           st('10:00', '비셰흐라드 산책 (지하철 C선)', { opt: true, go: ['adria', 'vysehrad', 'transit'] }),
-           st('12:00', '카페 루브르 점심', { opt: true, go: ['vysehrad', 'louvre', 'transit'] }),
+           st('10:00', '비셰흐라드 산책 (지하철 C선)', { opt: true, note: '교통권: Lítačka 30분권 각자 1장 · 타기 직전 활성화', go: ['adria', 'vysehrad', 'transit'] }),
+           st('12:00', '카페 루브르 점심', { opt: true, note: '교통권: 새 30분권 (아침 표는 30분 지나면 끝나요)', go: ['vysehrad', 'louvre', 'transit'] }),
            st('13:30', '구시가지 크리스마스 마켓·골목 구경', { opt: true, note: '클레멘티눔 도서관은 가이드투어로만 입장 · 연말 운영 확인', go: ['louvre', 'oldtown', 'walking'] }),
            st('15:30', `천문시계탑 전망대에서 일몰 (${sunInfo('12/23').set})`, { opt: true, note: '12/22 투어 입장권 · 23일에도 되는지 확인 중 · 흐리면 일몰 대신 불 켜지는 야경', place: 'clock' }),
            st('16:30', '해 진 직후 까를교 건너기', { opt: true, note: `하늘이 푸르고 다리 조명이 켜질 때 · ${sunInfo('12/23').dusk}까지 하늘이 밝아요`, go: ['clock', 'charles', 'walking'] }),
@@ -368,9 +368,9 @@ const AT = [
            st('14:00', '게트라이데 거리 → 대성당 → 성 푸니쿨라', { opt: true, go: ['domplatz', 'festungsbahn', 'walking', { via: ['mozart', 'dom'] }] }),
            st('15:00', `푸니쿨라로 호헨잘츠부르크성, 일몰 ${sunInfo('12/25').set}경`, { opt: true, note: '흐리면 일몰 대신 불 켜지는 구시가지 야경 · 비 오면 성 안 박물관 위주', place: 'festung' }),
            st('16:30', '저녁 해결: 마켓에서 먹거나 사 가기', { note: '성탄 밤 비엔나엔 문 연 식당이 거의 없어요', place: 'domplatz' }),
-           st('17:15', '역 도착, 짐 찾기 (열차 45분 전)', { note: '버스 · 추우면 택시', go: ['festung', 'szghbf', 'transit'] }),
+           st('17:15', '역 도착, 짐 찾기 (열차 45분 전)', { note: '버스 · 추우면 택시 · 버스표는 기사에게 안 팔아요, 정류장 자판기나 Salzburg Verkehr 앱 1시간권 (종이표는 펀칭) · 걸어도 25분쯤', go: ['festung', 'szghbf', 'transit'] }),
            fx('18:00~19:30', 'move', '잘츠부르크 → 비엔나 열차', { here: 'szghbf', tag: '비엔나행 열차', status: 'tbd', dir: ['szghbf', 'westbf', 'train'], note: '정확한 시간은 티켓으로 · 서역 도착편 요청 중' }),
-           fx('도착 후', 'stay', 'Leonardo Westbahnhof', { dir: ['westbf', 'leonardo', 'walking'], note: '서역에서 도보 2분' })],
+           fx('도착 후', 'stay', 'Leonardo Westbahnhof', { dir: ['westbf', 'leonardo', 'walking'], note: '서역에서 도보 2분 · 중앙역에 내리면 WienMobil 1회권 또는 Bolt' })],
     notes: note('tip', '<b>셔틀이 13시 넘어 도착하면</b> 미라벨을 건너뛰고 바로 구시가지로 가세요.') +
       note('tip', '성 입장권(€16.5, 푸니쿨라 포함)은 현장에서 사요. 성이 휴관이면 묀히스베르크 엘리베이터로 바꾸세요.') +
       note('tip', '<b>비가 오면</b> 이날은 이틀에 하루꼴로 비·눈이 와요(최근 10년). 미라벨·마켓은 짧게 보고, 성 안 박물관·대성당·모차르트 생가 같은 실내와 카페 위주로 바꾸세요. 우산은 꼭 챙기세요.'),
@@ -378,7 +378,7 @@ const AT = [
   at('DAY 6', '12/26', '토 · 공휴일', '비엔나 시내 가이드투어', { tags: INC, where: '비엔나', meal: ['조식 호텔', '소시지·비엔나 커피 시음 포함', '석식 자유'],
     body: note('warn', '<b>26일은 오스트리아 공휴일</b>이라 상점은 대부분 닫아요. 식당·카페·크리스마스 마켓은 대체로 열어요.'),
     plan: [wake('07:30', '미팅 시간이 나오면 그 1시간 30분 전으로'),
-           st('투어 전', '호텔 → 슈테판 대성당', { note: '미팅 장소에 따라 변경', go: ['leonardo', 'stephans', 'transit'] }),
+           st('투어 전', '호텔 → 슈테판 대성당', { note: '미팅 장소에 따라 변경 · 교통권: 오늘은 WienMobil 24시간권 각자 1장, 08:20 이후로 시작하면 내일 아침 08:10 트램까지 같은 표로 돼요', go: ['leonardo', 'stephans', 'transit'] }),
            fx('미정', 'tour', '비엔나 시내 가이드투어 (쇤부른 포함)', { status: 'tbd', place: 'stephans', note: '미팅 시간·장소를 바우처로 확인 · 늦으면 환불 안 돼요',
              sub: flow('슈테판 대성당', '그라벤·성 페터 성당', '미카엘 광장·콜마르크트', '호프부르크 왕궁·영웅광장', '국립오페라하우스', '소시지·커피 시음', '쇤부른 궁전 (40개 방, 패스트트랙)', '글로리에떼 전망') }),
            st('오후', '쇤부른 궁전 크리스마스 마켓 (1/6까지)', { opt: true, place: 'schoen' }),
@@ -393,7 +393,7 @@ const AT = [
     body: note('warn', '<b>대표자 여권 + 표 PDF</b> 필수 (두 사람 함께 다니기). 배는 <b>현금</b>이에요.'),
     plan: [wake('06:15', '08:10 호텔 출발 · 여권·표 PDF·배 탈 현금은 전날 밤에 챙겨 두기'),
            st('07:00', '호텔 조식 (일요일은 7시 시작)'),
-           st('08:10', '호텔 출발 → 중앙역', { note: '트램 18번 (Stadion 방향) 또는 Bolt', go: ['leonardo', 'wienhbf', 'transit'] }),
+           st('08:10', '호텔 출발 → 중앙역', { note: '트램 18번 (Stadion 방향) 또는 Bolt · 어제 24시간권이 아직 유효한지 앱에서 확인', go: ['leonardo', 'wienhbf', 'transit'] }),
            fx('08:57', 'move', '비엔나 중앙역 → 할슈타트 (IC 546)', { tag: '할슈타트행 열차', status: 'ok', here: 'wienhbf', dir: ['wienhbf', 'attnang', 'train'], note: '5호차 125(창가)·126(통로) · 10:58 아트낭푸흐하임에서 11:09 REX 70 (Selzthal행, 자유석)으로 환승' }),
            fx('12:24', 'move', '할슈타트역 도착 → 배 타고 마을로', { tag: '할슈타트 도착', status: 'ok', here: null, place: 'hallstatt_bf', note: '역 바로 앞 선착장 · 약 10분 · 현금 · 마을에 내리면 선착장 시간표 사진 찍기' }),
            st('12:40', '점심 (마르크트 광장 주변)', { opt: true, go: ['hallstatt_markt', 'hallstatt_square', 'walking'] }),
@@ -405,17 +405,17 @@ const AT = [
            // 올 때는 표(좌석 예약) 기준: IC 1119 린츠까지 → RJX 567 비엔나 중앙역
            fx('17:03', 'move', '할슈타트 → 린츠 (IC 1119)', { tag: '비엔나행 열차', status: 'ok', here: null, dir: ['hallstatt_bf', 'linz', 'train'], note: '16호차 46(창가)·44(통로) · 18:56 린츠 도착' }),
            fx('19:17', 'move', '린츠 → 비엔나 중앙역 (RJX 567)', { tag: '린츠 환승', status: 'ok', here: null, place: 'linz', note: '34호차 41(창가)·43(통로) · 린츠에서 21분 뒤 · 공항행이라 중앙역에서 꼭 내리기' }),
-           st('20:32', '비엔나 중앙역 도착 → 호텔', { note: '트램 18번 또는 Bolt · 20분쯤', go: ['wienhbf', 'leonardo', 'transit'] })],
+           st('20:32', '비엔나 중앙역 도착 → 호텔', { note: '트램 18번 또는 Bolt · 20분쯤 · 트램이면 WienMobil 1회권 각자 1장', go: ['wienhbf', 'leonardo', 'transit'] })],
     notes: note('tip', '표가 <b>열차 지정 없는 정가표</b>라 열차를 놓쳐도 같은 날 다른 열차를 탈 수 있어요. 목적지가 "WIEN"이라 <b>서역에서 내려도 유효</b>해요. 좌석 예약은 표에 적힌 열차(IC 546, IC 1119 린츠까지, RJX 567)에만 있어요.') +
       note('warn', '소금광산·스카이워크는 겨울 운영이 확인되지 않았어요. 마을 산책 위주로 다니세요. 산에 둘러싸여 15:30쯤부터 그늘이 져요.'),
     places: ['wienhbf', 'attnang', 'hallstatt_bf', 'hallstatt_markt', 'hallstatt_square', 'hallstatt_church', 'hallstatt_catholic', 'hallstatt_view', 'linz'], stay: 'leonardo' }),
   at('DAY 8', '12/28', '월', '비엔나 자유시간 → 부다페스트', { where: '비엔나 → 부다페스트', meal: ['조식 호텔', '점심 자유', '저녁은 열차 타기 전에'],
     plan: [wake('08:00', '체크아웃 전에 짐 싸기 · 밤에 부다페스트로 가니 무리하지 않기'),
            fx('체크아웃', 'stay', 'Leonardo 체크아웃, 짐 맡기기', { place: 'leonardo', here: null, note: '레이트 체크아웃 30유로 · 짐 보관 가능 여부 확인' }),
-           st('오전', '벨베데레 궁전 (클림트 「키스」)', { opt: true, go: ['leonardo', 'belvedere', 'transit'] }),
+           st('오전', '벨베데레 궁전 (클림트 「키스」)', { opt: true, note: '교통권: 오늘은 탈 때마다 WienMobil 1회권', go: ['leonardo', 'belvedere', 'transit'] }),
            st('점심', '나슈마르크트', { opt: true, go: ['belvedere', 'naschmarkt', 'transit'] }),
            st('오후', '카페 슈페를 (도보 5분)', { opt: true, go: ['naschmarkt', 'sperl', 'walking'] }),
-           st('짐 찾으러', '카페 슈페를 → 호텔', { go: ['sperl', 'leonardo', 'transit'] }),
+           st('짐 찾으러', '카페 슈페를 → 호텔', { note: '교통권: WienMobil 1회권', go: ['sperl', 'leonardo', 'transit'] }),
            st('저녁', '호텔 → 비엔나 중앙역 (택시 추천)', { go: ['leonardo', 'wienhbf', 'driving'] }),
            st('열차 전', '저녁 해결: 중앙역에서 먹거나 사서 타기', { note: '부다페스트 도착이 22~23시라 그 뒤엔 먹기 어려워요 · 중앙역 안에 식당·마트가 많아요', place: 'wienhbf' }),
            fx('19:40~20:40', 'move', '비엔나 → 부다페스트 열차', { here: 'wienhbf', tag: '부다행 열차', status: 'tbd', dir: ['wienhbf', 'keleti', 'train'], note: '출발역·시간은 티켓으로 (중앙역 예상)' })],
@@ -431,14 +431,14 @@ const HU = [
   hu('DAY 9', '12/29', '화', '낮엔 페스트 강변, 저녁 야경 스냅', { tags: INC, where: '부다페스트', meal: ['조식 호텔', '점심 중앙시장 (추천)', '석식 자유'],
     body: note('tip', '<b>스냅 말고는 자유일정</b>이에요. 낮 코스는 추천이라 마음대로 바꾸거나 빼도 돼요. 전날 밤늦게 도착하니 오전은 느긋하게.'),
     plan: [wake('09:00', '전날 밤늦게 도착해서 늦잠 · 호텔 조식 마감 시간 확인'),
-           st('12:30', '중앙시장 점심 (2층 랑고시)', { opt: true, go: ['nemzeti', 'market', 'transit'] }),
+           st('12:30', '중앙시장 점심 (2층 랑고시)', { opt: true, note: '교통권: 낮 코스까지 다 돌면 여기서 BudapestGO 24시간권 시작 (밤 스냅 이동까지 돼요) · 낮 코스를 빼면 탈 때마다 30분권', go: ['nemzeti', 'market', 'transit'] }),
            st('14:00', '2번 트램으로 강변 따라 국회의사당 (밖에서 보기)', { opt: true, note: '내부 투어는 온라인 예매 필수·1시간쯤 · 연말 운영 확인', go: ['market', 'parliament', 'transit'] }),
            st('14:30', '다뉴브 강변 신발 기념비', { opt: true, go: ['parliament', 'shoes', 'walking'] }),
            st('15:15', '호텔에서 스냅용 옷으로 갈아입기', { go: ['shoes', 'nemzeti', 'transit'] }),
-           st('15:50', '호텔 → 세체니 다리 (페스트 쪽)', { note: 'M2로 데악 광장까지 가서 걸어가요 (모두 20분쯤) · 교통권 1회권 2장 미리 준비 (촬영 중 이동에 써요, BudapestGO 앱 또는 종이표 펀칭)', go: ['nemzeti', 'chain', 'transit'] }),
+           st('15:50', '호텔 → 세체니 다리 (페스트 쪽)', { note: 'M2로 데악 광장까지 가서 걸어가요 (모두 20분쯤) · 교통권: 24시간권이 없으면 BudapestGO 30분권을 탈 때마다 (촬영 중 이동 포함 3번쯤) · 데이터 켜두기', go: ['nemzeti', 'chain', 'transit'] }),
            fx('16:30', 'tour', '야경 투어 스냅 (2시간)', { tag: '스냅', status: 'ok', place: 'chain', note: `미팅: 세체니 다리 페스트 쪽 사자상 앞 삼각형 보도블럭 · 일몰(${sunInfo('12/29').set})에 따라 시간이 조금 바뀔 수 있어요 (바뀌면 업체가 미리 연락) · 늦으면 환불 안 돼요`,
              sub: flow('세체니 다리 (부다성 배경)', '국회의사당 맞은편', '어부의 요새') }),
-           st('~18:30', '스냅 끝, 어부의 요새 → 호텔 쪽으로', { go: ['bastion', 'nemzeti', 'transit'] }),
+           st('~18:30', '스냅 끝, 어부의 요새 → 호텔 쪽으로', { note: '바차니 광장까지 걸어서 M2 · 30분권이면 새로 1장', go: ['bastion', 'nemzeti', 'transit'] }),
            st('저녁', '로젠슈타인 (헝가리 전통 요리)', { opt: true, note: '가려면 19:30 이후로 예약 · 호텔과 같은 동네라 스냅 끝나고 바로 가면 돼요', go: ['bastion', 'rosenstein', 'transit'] })],
     notes: note('tip', '스냅은 <b>1차 보정 원본 200장 + 정밀 보정 2장</b>을 받아요. 음료·대중교통·입장료는 따로예요.'),
     places: ['market', 'parliament', 'shoes', 'chain', 'batthyany', 'bastion', 'rosenstein'], stay: 'nemzeti' }),
@@ -459,19 +459,19 @@ const HU = [
     body: note('warn', '<b>출국에도 EES 등록</b>이 있고 연말이라 붐벼요. 19:30 출발이라 <b>16:00 공항 도착</b>(3시간 30분 전)을 목표로, 호텔에서 15:15쯤 출발해요. 체크아웃 후 짐은 호텔에 맡기고 온천에 다녀오세요.'),
     plan: [wake('07:30', '조식 · 체크아웃 → 10시쯤 온천 · 짐은 전날 밤에 싸 두기'),
            st('아침', 'Nemzeti 체크아웃, 짐 맡기기', { note: '온천용 수영복·슬리퍼·수건만 들고 나가기' }),
-           fx('~10:00', 'ticket', '세체니 온천 (패스트트랙 · 전용 탈의실)', { dir: ['nemzeti', 'szechenyi', 'transit'], note: '2~3시간 · 연말 운영시간 확인 · 수영복·슬리퍼' }),
+           fx('~10:00', 'ticket', '세체니 온천 (패스트트랙 · 전용 탈의실)', { dir: ['nemzeti', 'szechenyi', 'transit'], note: '2~3시간 · 연말 운영시간 확인 · 수영복·슬리퍼 · M2 → 데악 광장에서 M1 환승, BudapestGO 30분권 각자 1장 (30분 안이면 갈아타도 그대로)' }),
            st('13:00', '점심 해결 (온천 근처나 호텔 가는 길)', { note: '기내식은 출발하고 한참 뒤에 나와요' }),
-           st('14:30', '호텔에서 짐 찾기', { go: ['szechenyi', 'nemzeti', 'transit'] }),
-           fx('15:15', 'book', '호텔 → 공항 이동', { tag: '공항 이동', hereMode: 'driving', status: 'book', id: 'r-airport', dir: ['nemzeti', 'bud_air', 'driving'], note: '16:00 공항 도착 목표 (차로 30~40분) · 패키지 미포함 · 방법 미정 (택시·셔틀 예약 / Bolt / 공항버스 100E)' }),
+           st('14:30', '호텔에서 짐 찾기', { note: '교통권: 30분권 새로 각자 1장', go: ['szechenyi', 'nemzeti', 'transit'] }),
+           fx('15:15', 'book', '호텔 → 공항 이동', { tag: '공항 이동', hereMode: 'driving', status: 'book', id: 'r-airport', dir: ['nemzeti', 'bud_air', 'driving'], note: '16:00 공항 도착 목표 (차로 30~40분) · 패키지 미포함 · 방법 미정 (택시·셔틀 예약 / Bolt / 공항버스 100E) · 100E는 교통권이 안 되고 전용 표를 따로 사요' }),
            fx('19:30', 'move', '부다페스트 → 인천 KE964', { here: null, tag: '귀국편', place: 'bud_air', note: '2B터미널 · 1/1 14:10 인천 도착' })],
     places: ['szechenyi', 'bud_air'], stay: '기내 1박' }),
   hu('DAY 12', '1/1', '금', '인천 도착', { where: '인천',
-    plan: [fx('14:10', 'move', '인천 도착 KE964', { here: null, tag: '도착', note: '인천 2터미널 · 한국 시간' })] }),
+    plan: [fx('14:10', 'move', '인천 도착 KE964', { tz: '+09:00', here: null, tag: '도착', note: '인천 2터미널 · 한국 시간' })] }),
 ];
 
 const section = (cls, title, nights, days) =>
-  `<section class="city ${cls}" aria-labelledby="city-${cls}"><div class="city-head"><h2 id="city-${cls}">${title}</h2><span class="nights">${nights}</span></div>` +
-  `<ol class="days">${days.join('')}</ol></section>\n`;
+  `<section class="city ${cls}" aria-labelledby="city-${cls}"><div class="city-head"><h2 id="city-${cls}"><button type="button" class="city-tg" aria-expanded="true" aria-controls="days-${cls}">${title}<span class="city-chev" aria-hidden="true"></span></button></h2><span class="nights">${nights}</span></div>` +
+  `<ol class="days" id="days-${cls}">${days.join('')}</ol></section>\n`;
 
 
 // 꼭 지킬 일정 모아보기
