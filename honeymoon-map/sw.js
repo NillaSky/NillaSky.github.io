@@ -1,8 +1,9 @@
 // 오프라인 지원: 한 번 열어 두면 인터넷이 끊겨도 일정이 열린다.
 // 페이지(index.html)는 '네트워크 먼저' — 연결되면 항상 최신, 끊기면(또는 4초 넘게 느리면) 저장본.
-// 아이콘·CSV 같은 파일과 글꼴은 '저장본 먼저'.
-// 아이콘·CSV를 바꾸면 CACHE 이름의 숫자를 올린다.
-const CACHE = 'honeymoon-v5';
+// 아이콘·CSV·바우처 PDF 같은 파일과 글꼴은 '저장본 먼저'.
+// 아이콘·CSV·PDF를 바꾸면 CACHE 이름의 숫자를 올린다.
+// PDF는 설치할 때 미리 저장 (목록은 tools/build_maps.mjs 의 DOCS 가 아래 DOCS 구간에 씀). 하나가 실패해도 설치는 계속.
+const CACHE = 'honeymoon-v7';
 const CORE = [
   './',
   './index.html',
@@ -12,9 +13,44 @@ const CORE = [
   './icons/apple-touch-icon.png',
   './data/honeymoon_places.csv',
 ];
+// DOCS
+const DOCS = [
+  './doc-img/adria-1.webp',
+  './doc-img/oldinn-1.webp',
+  './doc-img/leonardo-1.webp',
+  './doc-img/nemzeti-1.webp',
+  './doc-img/nemzeti-2.webp',
+  './doc-img/shuttle-1.webp',
+  './doc-img/shuttle-2.webp',
+  './doc-img/shuttle-3.webp',
+  './doc-img/shuttle-4.webp',
+  './doc-img/westbahn-1.webp',
+  './doc-img/westbahn-2.webp',
+  './doc-img/oebb-1.webp',
+  './doc-img/oebb-2.webp',
+  './doc-img/oebb-3.webp',
+  './doc-img/oebb-4.webp',
+  './doc-img/oebb-5.webp',
+  './doc-img/rjx-1.webp',
+  './doc-img/rjx-2.webp',
+  './doc-img/rjx-3.webp',
+  './doc-img/bath-1.webp',
+  './doc-img/bath-2.webp',
+  './doc-img/ins_en-1.webp',
+  './doc-img/ins_en-2.webp',
+  './doc-img/ins_ko-1.webp',
+  './doc-img/ins_ko-2.webp',
+  './doc-img/ins_sum-1.webp',
+  './doc-img/ins_sum-2.webp',
+  './doc-img/ins_sum-3.webp',
+  './doc-img/ins_sum-4.webp',
+];
+// /DOCS
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE)
+    .then((c) => c.addAll(CORE).then(() => Promise.allSettled(DOCS.map((u) => c.add(u)))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -58,7 +94,8 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (req.mode === 'navigate') { e.respondWith(pageFirst(req)); return; }
+  // PDF를 새 창으로 열 때도 navigate 요청이라, 페이지 저장본(index.html)을 덮어쓰지 않게 따로 처리
+  if (req.mode === 'navigate' && !/\.pdf$/i.test(url.pathname)) { e.respondWith(pageFirst(req)); return; }
   if (url.origin === self.location.origin || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
     e.respondWith(cacheFirst(req));
   }
