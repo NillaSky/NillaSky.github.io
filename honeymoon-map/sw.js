@@ -3,7 +3,7 @@
 // 아이콘·CSV·바우처 PDF 같은 파일과 글꼴은 '저장본 먼저'.
 // 아이콘·CSV·PDF를 바꾸면 CACHE 이름의 숫자를 올린다.
 // PDF는 설치할 때 미리 저장 (목록은 tools/build_maps.mjs 의 DOCS 가 아래 DOCS 구간에 씀). 하나가 실패해도 설치는 계속.
-const CACHE = 'honeymoon-v7';
+const CACHE = 'honeymoon-v8';
 const CORE = [
   './',
   './index.html',
