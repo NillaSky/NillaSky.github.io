@@ -119,7 +119,12 @@
     display: grid; place-items: center;
     transition: opacity 0.45s ease;
   }
-  .splash img { width: 100%; height: 100%; max-width: 600px; object-fit: contain; }
+  .splash { background: var(--pink-soft); overflow: hidden; }
+  /* 같은 사진을 크게 흐리게 깔아 가로세로 비율이 달라도 화면을 채움 */
+  .splash-bg { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(22px); }
+  /* 사진 크기만큼만 차지해서 위아래 끝을 배경으로 흐려지게 할 수 있음 */
+  .splash img { position: relative; display: block; width: 100%; max-width: 600px; height: auto; max-height: 100vh; max-height: 100dvh; object-fit: contain; }
+  .splash img { -webkit-mask-image: linear-gradient(transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(transparent, #000 4%, #000 96%, transparent); }
   .splash img:not([src]) { visibility: hidden; }
   .splash.out { opacity: 0; pointer-events: none; }
   @media (prefers-reduced-motion: reduce) { .splash { transition: none; } }
@@ -428,6 +433,11 @@
     background: var(--surface); color: var(--ink);
   }
   dialog::backdrop { background: var(--backdrop); }
+  /* 휴대폰: 창 안에서는 위아래로만 움직이게 (옆으로 밀리거나 바깥 화면까지 끌려가지 않게) */
+  dialog { overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; }
+  /* 아이폰 사파리의 날짜 칸은 폭 100%를 무시하고 넓어져 옆으로 밀리므로 폭을 줄일 수 있게 */
+  .input[type="date"] { display: block; min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; }
+  .input[type="date"]::-webkit-date-and-time-value { text-align: left; }
   @media (min-width: 600px) { dialog { margin: auto; border-radius: 32px; } }
   .dlg-head {
     display: flex; align-items: center; justify-content: space-between;
@@ -613,14 +623,15 @@
 </head>
 <body>
 <div class="splash" id="splash" role="status">
+  <div class="splash-bg" id="splashBg" aria-hidden="true"></div>
   <img id="splashImg" alt="" />
   <script>
-    // 들어올 때마다 두 사진 중 하나를 보여줌 (배경색은 사진 가장자리 색)
+    // 들어올 때마다 img/bg* 배경화면 중 하나를 골라 보여줌 (bg8.jpg·bg19.png는 bg.jpg·bg7.png와 같은 그림이라 뺌)
     (function () {
-      var pics = [["img/loading.jpg", '#ffe862'], ["img/loading2.png", '#ff87bc']];
-      var p = pics[Math.floor(Math.random() * pics.length)];
-      document.getElementById('splash').style.background = p[1];
-      document.getElementById('splashImg').src = p[0];
+      var pics = ["bg.jpg", "bg.png", "bg0.jpg", "bg1.png", "bg2.png", "bg3.png", "bg4.png", "bg5.jpg", "bg6.png", "bg7.jpg", "bg7.png", "bg9.png", "bg10.png", "bg11.png", "bg12.png", "bg13.jpg", "bg14.jpg", "bg15.png", "bg16.png", "bg17.jpg", "bg18.png", "bg20.jpg", "bg21.png", "bg22.jpg", "bg23.jpg", "bg24.jpg", "bg25.png", "bg27.png", "bg28.png", "bg29.jpg", "bg30.png", "bg31.jpg", "bg32.png"];
+      var src = 'img/' + pics[Math.floor(Math.random() * pics.length)];
+      document.getElementById('splashBg').style.backgroundImage = 'url("' + src + '")';
+      document.getElementById('splashImg').src = src;
     })();
   </script>
   <span class="sr-only">불러오는 중</span>
