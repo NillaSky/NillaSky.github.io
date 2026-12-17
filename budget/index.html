@@ -48,6 +48,11 @@
     --over: #b3261e;
     --bar-in: #2468a3;   /* 흐름 그래프 막대 (들어온 돈) */
     --bar-out: #c22f68;  /* 흐름 그래프 막대 (나간 돈) */
+    --cat-1: #d63a74;    /* 도넛 조각: 금액 큰 순서 */
+    --cat-2: #2f86d1;
+    --cat-3: #f08a24;
+    --cat-4: #7b5cd6;
+    --cat-etc: #b9aab6; /* 도넛 '그 밖에' */
     --backdrop: rgba(59, 35, 64, 0.45);
     --head: 'Jua', 'Gowun Dodum', system-ui, sans-serif;
     --font: 'Gowun Dodum', system-ui, sans-serif;
@@ -73,6 +78,11 @@
     --over: #ff9b8f;
     --bar-in: #4f9fe8;
     --bar-out: #ee5f96;
+    --cat-1: #ee5f96;
+    --cat-2: #4f9fe8;
+    --cat-3: #d47a26;
+    --cat-4: #9a85f0;
+    --cat-etc: #7d6c8d;
     --backdrop: rgba(0, 0, 0, 0.6);
     color-scheme: dark;
   }
@@ -204,6 +214,9 @@
     background: var(--surface); font-size: 1.25rem; line-height: 1; color: var(--pink);
   }
   .month button:disabled { opacity: 0.35; cursor: default; }
+  /* 화살표는 글자 대신 그림으로: 글꼴에 따라 아래로 쏠리지 않고 정가운데 */
+  .month button { display: grid; place-items: center; padding: 0; }
+  .month .arw { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
   /* 이번 달 요약: 이 페이지의 주인공. 말랑한 분홍 풍선 + 별 */
   .book {
@@ -365,6 +378,35 @@
     margin: 14px 4px 6px; font: 400 1rem/1.3 var(--head); color: var(--pink);
   }
   .group-title .val { color: var(--ink); }
+  /* 어디에 썼나요: 막대 / 도넛 바꿔 보기 */
+  .view-switch { display: flex; gap: 2px; padding: 3px; border: 2px solid var(--line); border-radius: 999px; background: var(--surface); }
+  .view-switch label { position: relative; }
+  .view-switch input { position: absolute; opacity: 0; inset: 0; margin: 0; }
+  .view-switch span { display: block; min-width: 52px; padding: 7px 12px; border-radius: 999px; text-align: center; font: 400 0.9375rem/1 var(--head); color: var(--ink-soft); cursor: pointer; }
+  .view-switch input:checked + span { background: var(--pink); color: var(--on-pink); }
+  .view-switch input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 1px; }
+  .donut-box { padding: 18px 16px 6px; }
+  .donut { display: block; width: 100%; max-width: 208px; height: auto; margin: 0 auto 6px; overflow: visible; }
+  .donut .seg-arc { stroke: var(--surface); stroke-width: 2; stroke-linejoin: round; transition: opacity 0.15s; }
+  .donut.picking .seg-arc { opacity: 0.3; }
+  .donut.picking .seg-arc.on { opacity: 1; }
+  .donut .c-label { fill: var(--ink-soft); font: 400 12px var(--font); }
+  .donut .c-value { fill: var(--ink); font: 400 21px var(--head); }
+  .donut .c-sub { fill: var(--ink-soft); font: 400 12px var(--font); }
+  .donut-legend { list-style: none; margin: 0; padding: 0; }
+  .donut-legend li + li { border-top: 1px dashed var(--line); }
+  .donut-legend .row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 0; }
+  .donut-legend .sw { flex: none; width: 12px; height: 12px; border-radius: 4px; }
+  .donut-legend .name { flex: 1; min-width: 0; font-weight: 700; }
+  .donut-legend .name small { display: block; font-weight: 400; font-size: 0.75rem; color: var(--ink-soft); }
+  .donut-legend .pct { flex: none; font-size: 0.8125rem; color: var(--ink-soft); }
+  .donut-legend .val { flex: none; font: 400 1rem/1.4 var(--head); white-space: nowrap; }
+  .donut-legend .go { color: var(--pink); font: 400 1.125rem/1 var(--font); }
+  .donut-legend .go.blank { visibility: hidden; }
+  .sw.c1 { background: var(--cat-1); } .sw.c2 { background: var(--cat-2); } .sw.c3 { background: var(--cat-3); }
+  .sw.c4 { background: var(--cat-4); } .sw.c5 { background: var(--cat-etc); }
+  .seg-arc.c1 { fill: var(--cat-1); } .seg-arc.c2 { fill: var(--cat-2); } .seg-arc.c3 { fill: var(--cat-3); }
+  .seg-arc.c4 { fill: var(--cat-4); } .seg-arc.c5 { fill: var(--cat-etc); }
   .cat-group + .cat-group { margin-top: 10px; }
   .cat-group-name { margin: 0 0 4px; font-size: 0.8125rem; color: var(--ink-soft); }
 
@@ -589,7 +631,7 @@
     <h1><img class="sticker" src="img/images%20(5).jpg" alt="" width="46" height="46" />똥글이와 또치의 가계부</h1>
     <div class="top-actions">
       <button type="button" class="mini nav-btn" id="roadmapBtn" hidden>
-        <svg class="ico ico-chart" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13.5h12M3 10.5l3.5-3.5 2.5 2.5L13.5 5M10.5 5h3v3"/></svg><svg class="ico ico-back" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg><span id="roadmapBtnText"><span class="wide">자산 </span>로드맵</span>
+        <svg class="ico ico-chart" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13.5h12M3 10.5l3.5-3.5 2.5 2.5L13.5 5M10.5 5h3v3"/></svg><svg class="ico ico-back" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3 5.5 8l5 5"/></svg><span id="roadmapBtnText"><span class="wide">자산 </span>로드맵</span>
       </button>
     </div>
   </header>
@@ -626,9 +668,9 @@
 
     <div id="app" hidden>
       <nav class="month" aria-label="달 이동">
-        <button type="button" id="prevMonth" aria-label="이전 달">‹</button>
+        <button type="button" id="prevMonth" aria-label="이전 달"><svg class="arw" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3 5.5 8l5 5"/></svg></button>
         <h2 id="monthTitle" aria-live="polite"></h2>
-        <button type="button" id="nextMonth" aria-label="다음 달">›</button>
+        <button type="button" id="nextMonth" aria-label="다음 달"><svg class="arw" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3l5 5-5 5"/></svg></button>
       </nav>
 
       <section class="book" aria-labelledby="bookTitle">
@@ -697,8 +739,15 @@
         <div id="catSections">
           <h3 class="section-title">고정비와 변동비</h3>
           <ul class="bars" id="groupBars"></ul>
-          <h3 class="section-title">어디에 썼나요</h3>
+          <div class="sec-head">
+            <h3 class="section-title" id="catWhere">어디에 썼나요</h3>
+            <div class="view-switch" role="radiogroup" aria-label="어디에 썼나요 보기 방식">
+              <label><input type="radio" name="catView" value="bar" checked /><span>막대</span></label>
+              <label><input type="radio" name="catView" value="donut" /><span>도넛</span></label>
+            </div>
+          </div>
           <div id="catGroups"></div>
+          <div class="card donut-box" id="catDonut" hidden></div>
         </div>
         <div class="empty" id="catEmpty" hidden>
           <img class="sticker" src="img/images.jpg" alt="" width="132" height="132" loading="lazy" />
@@ -962,6 +1011,7 @@
   var ID_DOMAIN = '@budget.local';
   var KEY_ID = 'budget-id';       // 저장한 아이디
   var KEY_AUTO = 'budget-auto';   // 자동 로그인 ('0'이면 끔)
+  var KEY_CATVIEW = 'budget-cat-view'; // 어디에 썼나요: 'bar' | 'donut' (기기마다 기억)
   var KEY_VIEW = 'budget-view';   // 보던 달과 탭 (sessionStorage: 새로고침하면 유지, 새로 열면 이번 달)
   function autoLoginOn() { return localStorage.getItem(KEY_AUTO) !== '0'; }
 
@@ -1528,6 +1578,7 @@
       ]));
       box.appendChild(ul);
     });
+    renderDonut(cur, total);
 
     var who = groupSum(state.rows, 'payer');
     var pu = $('payerBars');
@@ -1538,6 +1589,116 @@
       if (!who[p] && p !== TOGETHER && state.members.every(function (m) { return m.name !== p; })) return;
       pu.appendChild(barItem(p || '미정', who[p] || 0, total, '', { key: 'payer', value: p || '' }));
     });
+  }
+
+  // ---------- 어디에 썼나요: 도넛 (큰 4개 + 그 밖에, 조각 사이 2px 틈) ----------
+  function catView() { return localStorage.getItem(KEY_CATVIEW) === 'donut' ? 'donut' : 'bar'; }
+  function applyCatView() {
+    var donut = catView() === 'donut';
+    document.querySelector('input[name="catView"][value="' + (donut ? 'donut' : 'bar') + '"]').checked = true;
+    $('catGroups').hidden = donut;
+    $('catDonut').hidden = !donut;
+  }
+  document.querySelectorAll('input[name="catView"]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      localStorage.setItem(KEY_CATVIEW, r.value);
+      applyCatView();
+    });
+  });
+  applyCatView();
+
+  // 고리 조각 (각도는 12시에서 시계 방향, 라디안)
+  function arcPath(cx, cy, r0, r1, a0, a1) {
+    if (a1 - a0 >= Math.PI * 2 - 1e-6) { // 한 조각이 전부면 반씩 두 번 그린다
+      return arcPath(cx, cy, r0, r1, a0, a0 + Math.PI) + ' ' + arcPath(cx, cy, r0, r1, a0 + Math.PI, a1);
+    }
+    var pt = function (r, a) { return (cx + r * Math.sin(a)).toFixed(2) + ' ' + (cy - r * Math.cos(a)).toFixed(2); };
+    var big = a1 - a0 > Math.PI ? 1 : 0;
+    return 'M' + pt(r1, a0) + ' A' + r1 + ' ' + r1 + ' 0 ' + big + ' 1 ' + pt(r1, a1) +
+      ' L' + pt(r0, a1) + ' A' + r0 + ' ' + r0 + ' 0 ' + big + ' 0 ' + pt(r0, a0) + ' Z';
+  }
+  function pctText(v, total) {
+    var raw = total ? v / total * 100 : 0;
+    return v > 0 && raw < 1 ? '1% 미만' : Math.round(raw) + '%';
+  }
+
+  function renderDonut(cur, total) {
+    var box = $('catDonut');
+    box.textContent = '';
+    var names = Object.keys(cur).filter(function (n) { return cur[n] > 0; })
+      .sort(function (a, b) { return cur[b] - cur[a]; });
+    if (!names.length) return;
+    var top = names.length > 5 ? names.slice(0, 4) : names.slice(0, 5);
+    var rest = names.slice(top.length);
+    var parts = top.map(function (n, i) { return { name: n, val: cur[n], cls: 'c' + (i + 1), filter: true }; });
+    // 검증한 조각 색은 4개까지라 다섯째 분류는 회색으로 (이름은 목록에 그대로)
+    if (parts.length === 5) { parts[4].cls = 'c5'; }
+    if (rest.length) {
+      parts.push({
+        name: '그 밖에 ' + rest.length + '개', val: rest.reduce(function (a, n) { return a + cur[n]; }, 0), cls: 'c5',
+        sub: rest.slice(0, 3).join(', ') + (rest.length > 3 ? ' 외' : '')
+      });
+    }
+
+    var C = 104, R1 = 96, R0 = 64;
+    var root = sv('svg', {
+      class: 'donut', viewBox: '0 0 208 208', role: 'img',
+      'aria-label': '어디에 썼나요 도넛 차트. ' + parts.map(function (p) { return p.name + ' ' + pctText(p.val, total); }).join(', ') +
+        '. 금액은 아래 목록에 있어요.'
+    });
+    var a = 0, arcs = [];
+    parts.forEach(function (p) {
+      var span = p.val / total * Math.PI * 2;
+      var path = sv('path', { class: 'seg-arc ' + p.cls, d: arcPath(C, C, R0, R1, a, a + span) });
+      root.appendChild(path);
+      arcs.push(path);
+      a += span;
+    });
+    var label = sv('text', { class: 'c-label', x: C, y: C - 14, 'text-anchor': 'middle' });
+    var value = sv('text', { class: 'c-value', x: C, y: C + 12, 'text-anchor': 'middle' });
+    var sub = sv('text', { class: 'c-sub', x: C, y: C + 32, 'text-anchor': 'middle' });
+    root.appendChild(label); root.appendChild(value); root.appendChild(sub);
+    function center(i) {
+      root.classList.toggle('picking', i !== null);
+      arcs.forEach(function (x, j) { x.classList.toggle('on', j === i); });
+      var p = i === null ? null : parts[i];
+      label.textContent = p ? p.name : '나간 돈';
+      value.textContent = shortWon(p ? p.val : total);
+      sub.textContent = p ? pctText(p.val, total) : '';
+    }
+    center(null);
+    // 조각을 누르거나(손가락) 올리면(마우스) 가운데에 그 분류 금액
+    arcs.forEach(function (x, i) {
+      x.addEventListener('pointerenter', function () { center(i); });
+      x.addEventListener('pointerdown', function () { center(i); });
+    });
+    root.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') center(null); });
+    box.appendChild(root);
+
+    // 목록: 이름·비율·금액. 누르면 내역 탭에서 그 분류만 (막대와 같은 동작)
+    var ul = el('ul', { className: 'donut-legend', 'aria-labelledby': 'catWhere' });
+    parts.forEach(function (p, i) {
+      var kids = [
+        el('span', { className: 'sw ' + p.cls, 'aria-hidden': 'true' }),
+        el('span', { className: 'name' }, [p.name, p.sub ? el('small', { text: p.sub }) : null]),
+        el('span', { className: 'pct', text: pctText(p.val, total) }),
+        el('span', { className: 'val', text: won(p.val) }),
+        el('span', { className: 'go' + (p.filter ? '' : ' blank'), 'aria-hidden': 'true', text: '›' })
+      ];
+      var row;
+      if (p.filter) {
+        kids.push(el('span', { className: 'sr-only', text: ', 내역 보기' }));
+        row = el('button', { type: 'button', className: 'bar-btn row', 'data-key': 'category', 'data-value': p.name }, kids);
+        row.addEventListener('focus', function () { center(i); });
+        row.addEventListener('blur', function () { center(null); });
+        row.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') center(i); });
+        row.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') center(null); });
+      } else {
+        row = el('div', { className: 'row' }, kids);
+      }
+      ul.appendChild(el('li', null, [row]));
+    });
+    box.appendChild(ul);
   }
 
   $('panelCat').addEventListener('click', function (e) {
