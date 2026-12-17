@@ -191,3 +191,15 @@ revoke all on public.recurring_skips from anon;
 grant select, insert, update, delete on public.recurring_skips to authenticated;
 grant all on public.recurring_skips to service_role;
 alter publication supabase_realtime add table public.recurring_skips;
+
+-- 달별 합계 (흐름 탭: 최근 12개월 그래프·연간 요약). 내역이 많아도 한 번에 가볍게 가져오도록 DB에서 합산.
+-- security_invoker: 보는 사람 권한으로 entries를 읽어서 RLS(멤버만)가 그대로 적용된다
+create or replace view public.monthly_totals with (security_invoker = on) as
+  select date_trunc('month', day)::date as month,
+         coalesce(sum(amount) filter (where kind = 'income'), 0)::bigint  as income,
+         coalesce(sum(amount) filter (where kind = 'expense'), 0)::bigint as expense,
+         count(*)::int as n
+  from public.entries
+  group by 1;
+revoke all on public.monthly_totals from anon;
+grant select on public.monthly_totals to authenticated;
